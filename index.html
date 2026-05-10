@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CG Transporte – Fracht &amp; Logistik Delmenhorst</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────
+       DESIGN TOKENS
+    ───────────────────────────────────────── */
+    :root {
+      --gold:        #c9a84c;
+      --gold-10:     rgba(201,168,76,.10);
+      --gold-15:     rgba(201,168,76,.15);
+      --gold-20:     rgba(201,168,76,.20);
+      --gold-30:     rgba(201,168,76,.30);
+      --gold-45:     rgba(201,168,76,.45);
+      --bg:          #060504;
+      --bg2:         #0c0a08;
+      --card:        #141210;
+      --text:        #e8e2d9;
+      --text-dim:    rgba(232,226,217,.55);
+      --max-w:       1400px;
+      --ease:        cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ─────────────────────────────────────────
+       RESET
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────────────────────
+       GRAIN TEXTURE (SVG noise overlay)
+    ───────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    /* ─────────────────────────────────────────
+       NAV
+    ───────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.6rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background .45s var(--ease), padding .45s var(--ease), border-color .45s;
+      border-bottom: 1px solid transparent;
+    }
+    nav.scrolled {
+      background: rgba(6,5,4,.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 1.05rem 3rem;
+      border-bottom-color: var(--gold-10);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 300;
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: .13em;
+      line-height: 1;
+    }
+    .nav-logo em { font-style: italic; }
+
+    .nav-links {
+      display: flex;
+      gap: 2.6rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: .76rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      transition: color .3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    .nav-cta {
+      background: var(--gold);
+      color: #060504;
+      padding: .55rem 1.5rem;
+      border-radius: 50px;
+      font-size: .76rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 400;
+      transition: opacity .3s, transform .3s var(--ease);
+    }
+    .nav-cta:hover { opacity: .82; transform: translateY(-1px); }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Ken Burns background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      animation: kenBurns 16s ease-in-out infinite alternate;
+      transform-origin: 65% 50%;
+    }
+    .hero-bg-fill {
+      position: absolute;
+      inset: 0;
+      background: #141008;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: brightness(.28);
+    }
+    /* Subtle textured background simulating a portrait atmosphere */
+    .hero-bg-fill::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 70% 50%, #2a1e0e 0%, #0d0a06 60%),
+        linear-gradient(135deg, #0d0a06 0%, #1a1208 100%);
+    }
+    .hero-portrait-label {
+      position: relative;
+      z-index: 1;
+      color: rgba(255,255,255,.2);
+      font-size: .72rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    @keyframes kenBurns {
+      from { transform: scale(1); }
+      to   { transform: scale(1.09); }
+    }
+
+    /* Overlay gradients */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(6,5,4,.97) 0%, rgba(6,5,4,.72) 52%, rgba(6,5,4,.28) 100%),
+        linear-gradient(to top,   rgba(6,5,4,.75) 0%, transparent 45%);
+    }
+    .hero-glow {
+      position: absolute;
+      right: 8%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,.09) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    /* Content */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: var(--max-w);
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 3rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      color: var(--gold);
+      font-size: .7rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      margin-bottom: 1.9rem;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .15s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      line-height: .88;
+      margin-bottom: 2.2rem;
+    }
+    .hero-line { display: block; overflow: hidden; }
+    .hero-line-inner {
+      display: block;
+      font-size: clamp(5.5rem, 13vw, 11rem);
+      color: var(--gold);
+      transform: translateY(112%);
+    }
+    .hero-line:nth-child(1) .hero-line-inner { animation: slideUp 1.05s var(--ease) .30s forwards; }
+    .hero-line:nth-child(2) .hero-line-inner { animation: slideUp 1.05s var(--ease) .50s forwards; }
+
+    .hero-divider {
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      margin-bottom: 1.9rem;
+      animation: growLine .8s var(--ease) .95s forwards;
+    }
+
+    .hero-sub {
+      max-width: 460px;
+      color: var(--text-dim);
+      font-size: .94rem;
+      line-height: 1.85;
+      margin-bottom: 2.6rem;
+      opacity: 0;
+      animation: fadeUp 1s var(--ease) 1.05s forwards;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 1s var(--ease) 1.18s forwards;
+    }
+
+    /* Buttons */
+    .btn-gold {
+      background: var(--gold);
+      color: #060504;
+      padding: .88rem 2.1rem;
+      border-radius: 50px;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-decoration: none;
+      font-weight: 400;
+      display: inline-block;
+      transition: opacity .3s, transform .3s var(--ease);
+    }
+    .btn-gold:hover { opacity: .82; transform: translateY(-2px); }
+
+    .btn-ghost {
+      border: 1px solid var(--gold-45);
+      color: var(--gold);
+      padding: .88rem 2.1rem;
+      border-radius: 50px;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color .3s, background .3s, transform .3s var(--ease);
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      background: var(--gold-10);
+      transform: translateY(-2px);
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .45rem;
+      opacity: 0;
+      animation: fadeUp 1s var(--ease) 1.55s forwards;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .scroll-mouse {
+      width: 22px;
+      height: 35px;
+      border: 1px solid var(--gold-30);
+      border-radius: 11px;
+      display: flex;
+      justify-content: center;
+      padding-top: 5px;
+    }
+    .scroll-mouse::after {
+      content: '';
+      width: 3px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 2px;
+      animation: scrollDot 1.9s ease-in-out infinite;
+    }
+    .scroll-label {
+      font-size: .6rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* Keyframes */
+    @keyframes slideUp  { to { transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes growLine { to { width: 80px; } }
+    @keyframes scrollDot {
+      0%   { transform: translateY(0); opacity: 1; }
+      80%  { transform: translateY(13px); opacity: 0; }
+      100% { transform: translateY(13px); opacity: 0; }
+    }
+
+    /* ─────────────────────────────────────────
+       TICKER STRIP
+    ───────────────────────────────────────── */
+    .ticker {
+      background: var(--gold);
+      color: #060504;
+      padding: .82rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .ticker-track {
+      display: inline-flex;
+      animation: tickerRoll 30s linear infinite;
+    }
+    .ticker-item {
+      font-size: .7rem;
+      font-weight: 400;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      padding: 0 2.2rem;
+    }
+    .ticker-sep { color: rgba(6,5,4,.38); }
+    @keyframes tickerRoll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION UTILITIES
+    ───────────────────────────────────────── */
+    section { padding: 8rem 3rem; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+
+    .eyebrow-tag {
+      display: inline-block;
+      color: var(--gold);
+      font-size: .67rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      border: 1px solid var(--gold-30);
+      padding: .28rem .9rem;
+      border-radius: 50px;
+      margin-bottom: 1.6rem;
+    }
+
+    .section-hl {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(2.3rem, 4vw, 3.6rem);
+      line-height: 1.1;
+      margin-bottom: 1.6rem;
+    }
+    .section-hl em { font-style: italic; color: var(--gold); }
+
+    /* ─────────────────────────────────────────
+       SCROLL REVEAL
+    ───────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(38px);
+      transition: opacity .88s var(--ease), transform .88s var(--ease);
+    }
+    .reveal.visible         { opacity: 1; transform: none; }
+    .reveal.reveal-2        { transition-delay: .13s; }
+    .reveal.reveal-3        { transition-delay: .26s; }
+    .reveal.reveal-4        { transition-delay: .39s; }
+
+    /* ─────────────────────────────────────────
+       ÜBER UNS
+    ───────────────────────────────────────── */
+    .ueber { background: var(--bg2); }
+
+    .ueber-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .ueber-img-wrap {
+      position: relative;
+      aspect-ratio: 4/5;
+      overflow: hidden;
+      border-radius: 1px;
+    }
+    .ueber-img-ph {
+      width: 100%;
+      height: 100%;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ueber-img-ph span {
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.14);
+    }
+    .ueber-img-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 50%, var(--bg2) 100%);
+    }
+
+    .ueber-body p {
+      color: var(--text-dim);
+      font-size: .94rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .owner-block {
+      display: inline-block;
+      margin-top: 2.6rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--gold);
+    }
+    .owner-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: .04em;
+    }
+    .owner-role {
+      font-size: .68rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: .2rem;
+    }
+
+    /* ─────────────────────────────────────────
+       STATS BAR
+    ───────────────────────────────────────── */
+    .stats-bar {
+      background: var(--bg);
+      border-top:    1px solid var(--gold-10);
+      border-bottom: 1px solid var(--gold-10);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-cell {
+      padding: 4rem 2.5rem;
+      text-align: center;
+      position: relative;
+    }
+    .stat-cell + .stat-cell::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 22%; height: 56%;
+      width: 1px;
+      background: var(--gold-20);
+    }
+    .stat-num {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(3rem, 5.5vw, 4.8rem);
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: .5rem;
+    }
+    .stat-lbl {
+      font-size: .68rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* ─────────────────────────────────────────
+       LEISTUNGEN
+    ───────────────────────────────────────── */
+    .leistungen { background: var(--bg2); }
+    .leistungen-hdr { text-align: center; margin-bottom: 4.5rem; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--gold-10);
+    }
+
+    .svc-card {
+      background: var(--card);
+      padding: 3.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background .4s var(--ease);
+    }
+    .svc-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width .55s var(--ease);
+    }
+    .svc-card:hover { background: #1c1814; }
+    .svc-card:hover::after { width: 100%; }
+
+    .svc-num {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5.5rem;
+      font-weight: 300;
+      color: rgba(201,168,76,.09);
+      line-height: 1;
+      margin-bottom: .8rem;
+      transition: color .4s var(--ease);
+      user-select: none;
+    }
+    .svc-card:hover .svc-num { color: rgba(201,168,76,.16); }
+
+    .svc-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: .9rem;
+    }
+    .svc-desc {
+      color: var(--text-dim);
+      font-size: .87rem;
+      line-height: 1.85;
+    }
+
+    /* ─────────────────────────────────────────
+       WARUM WIR
+    ───────────────────────────────────────── */
+    .warum { background: var(--bg); }
+    .warum-hdr { text-align: center; margin-bottom: 4.5rem; }
+
+    .warum-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .warum-card {
+      background: var(--card);
+      padding: 2.6rem;
+      border-radius: 2px;
+      border: 1px solid var(--gold-10);
+      transition: border-color .4s var(--ease), transform .4s var(--ease), background .4s var(--ease);
+    }
+    .warum-card:hover {
+      border-color: var(--gold-30);
+      background: #181512;
+      transform: translateY(-5px);
+    }
+
+    .warum-icon {
+      display: block;
+      font-size: 2.1rem;
+      margin-bottom: 1.3rem;
+    }
+    .warum-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.38rem;
+      font-weight: 300;
+      color: var(--gold);
+      margin-bottom: .8rem;
+    }
+    .warum-body {
+      color: var(--text-dim);
+      font-size: .87rem;
+      line-height: 1.85;
+    }
+
+    /* ─────────────────────────────────────────
+       KONTAKT
+    ───────────────────────────────────────── */
+    .kontakt { background: var(--bg2); }
+
+    .kontakt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 6rem;
+      align-items: start;
+    }
+
+    .info-group {
+      margin-bottom: 2rem;
+    }
+    .info-lbl {
+      display: block;
+      font-size: .63rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: .38rem;
+    }
+    .info-val {
+      font-size: .97rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .k-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--gold-45);
+      margin: 2.2rem 0;
+    }
+
+    /* Form */
+    .k-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    .f-group {
+      display: flex;
+      flex-direction: column;
+      gap: .38rem;
+    }
+    .f-group label {
+      font-size: .62rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .f-group input,
+    .f-group textarea {
+      background: rgba(255,255,255,.038);
+      border: 1px solid rgba(255,255,255,.075);
+      color: var(--text);
+      padding: .88rem 1rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: .9rem;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color .3s;
+      resize: vertical;
+    }
+    .f-group input::placeholder,
+    .f-group textarea::placeholder { color: rgba(232,226,217,.28); }
+    .f-group input:focus,
+    .f-group textarea:focus { border-color: var(--gold-45); }
+    .f-group textarea { min-height: 135px; }
+
+    .btn-submit {
+      align-self: flex-start;
+      background: var(--gold);
+      color: #060504;
+      border: none;
+      padding: .92rem 2.4rem;
+      border-radius: 50px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: .78rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity .3s, transform .3s var(--ease);
+    }
+    .btn-submit:hover { opacity: .82; transform: translateY(-2px); }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: var(--bg);
+      padding: 2.4rem 3rem;
+      border-top: 1px solid rgba(201,168,76,.14);
+    }
+    .footer-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: .13em;
+      line-height: 1;
+    }
+    .footer-logo em { font-style: italic; }
+    .footer-copy {
+      font-size: .7rem;
+      color: var(--text-dim);
+      letter-spacing: .06em;
+    }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE — 900px
+    ───────────────────────────────────────── */
+    @media (max-width: 900px) {
+      section { padding: 5rem 1.5rem; }
+
+      nav         { padding: 1.2rem 1.5rem; }
+      nav.scrolled{ padding: .9rem 1.5rem; }
+      .nav-links  { display: none; }
+      .nav-cta    { display: none; }
+
+      .hero-content { padding: 0 1.5rem; }
+      .hero-btns    { flex-direction: column; align-items: flex-start; }
+
+      .ueber-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .ueber-img-wrap { aspect-ratio: 16/9; }
+      .ueber-img-fade { background: linear-gradient(to bottom, transparent 50%, var(--bg2) 100%); }
+
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-cell  { padding: 2.8rem 1.5rem; }
+      .stat-cell:nth-child(even)::before { display: none; }
+
+      .services-grid  { grid-template-columns: 1fr; }
+      .svc-card       { padding: 2.5rem 2rem; }
+
+      .warum-grid { grid-template-columns: 1fr; }
+
+      .kontakt-grid { grid-template-columns: 1fr; gap: 3.5rem; }
+      .form-row     { grid-template-columns: 1fr; }
+
+      footer          { padding: 2rem 1.5rem; }
+      .footer-inner   { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       NAV
+  ══════════════════════════════════════════ -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">CG <em>Transporte</em></a>
+    <ul class="nav-links">
+      <li><a href="#ueber">Über uns</a></li>
+      <li><a href="#leistungen">Leistungen</a></li>
+      <li><a href="#warum">Warum wir</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+    <a href="#kontakt" class="nav-cta">Anfragen</a>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════ -->
+  <div class="hero" id="hero">
+    <!-- Ken Burns bg -->
+    <div class="hero-bg">
+      <div class="hero-bg-fill">
+        <!--
+          Replace the content of this div with an <img> tag pointing to the
+          owner portrait. Keep filter: brightness(.28) on the img element.
+          Example:
+          <img src="portrait.jpg" style="width:100%;height:100%;object-fit:cover;filter:brightness(.28);" alt="" />
+        -->
+        <span class="hero-portrait-label">Inhaber-Porträt · Hier einfügen</span>
+      </div>
+    </div>
+
+    <!-- Gradient overlays -->
+    <div class="hero-overlay"></div>
+    <div class="hero-glow"></div>
+
+    <!-- Content -->
+    <div class="hero-content">
+      <span class="hero-eyebrow">Delmenhorst · Zuverlässig · Pünktlich</span>
+
+      <h1 class="hero-title">
+        <span class="hero-line"><span class="hero-line-inner">CG</span></span>
+        <span class="hero-line"><span class="hero-line-inner">Transporte</span></span>
+      </h1>
+
+      <div class="hero-divider"></div>
+
+      <p class="hero-sub">
+        Ihr verlässlicher Partner für Fracht und Logistik — regional und europaweit.
+        Schnell. Sicher. Persönlich.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#kontakt" class="btn-gold">Jetzt Anfragen →</a>
+        <a href="#leistungen" class="btn-ghost">Unsere Leistungen</a>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator" onclick="document.getElementById('ticker').scrollIntoView({behavior:'smooth'})">
+      <div class="scroll-mouse"></div>
+      <span class="scroll-label">Scroll</span>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       TICKER STRIP
+  ══════════════════════════════════════════ -->
+  <div class="ticker" id="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <!-- Two identical sets so the loop is seamless -->
+      <span class="ticker-item">Fernverkehr</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Nahverkehr</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Expresstransport</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Zuverlässig</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Pünktlich</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Professionell</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Fernverkehr</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Nahverkehr</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Expresstransport</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Zuverlässig</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Pünktlich</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+      <span class="ticker-item">Professionell</span><span class="ticker-sep">&nbsp;·&nbsp;</span>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       ÜBER UNS
+  ══════════════════════════════════════════ -->
+  <section class="ueber" id="ueber">
+    <div class="container">
+      <div class="ueber-grid">
+
+        <!-- Portrait image -->
+        <div class="ueber-img-wrap reveal">
+          <div class="ueber-img-ph">
+            <!--
+              Replace this div's content with:
+              <img src="portrait.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Inhaber CG Transporte" />
+            -->
+            <span>Porträt · Hier einfügen</span>
+          </div>
+          <div class="ueber-img-fade"></div>
+        </div>
+
+        <!-- Text -->
+        <div class="ueber-body">
+          <span class="eyebrow-tag reveal">Über uns</span>
+          <h2 class="section-hl reveal reveal-2">
+            Vertrauen.<br><em>Erfahrung.</em><br>Stärke.
+          </h2>
+          <p class="reveal reveal-3">
+            CG Transporte steht für zuverlässige und professionelle Transportlösungen mit Sitz in Delmenhorst.
+            Seit Jahren vertrauen uns Unternehmen und Privatpersonen, wenn es darum geht, Fracht sicher,
+            pünktlich und kosteneffizient ans Ziel zu bringen — ob regional oder europaweit.
+          </p>
+          <p class="reveal reveal-3">
+            Als inhabergeführtes Unternehmen legen wir besonderen Wert auf persönlichen Service und
+            langfristige Partnerschaften. Jeder Auftrag wird mit dem gleichen Engagement behandelt —
+            von der Abholung bis zur Zustellung, ohne Kompromisse.
+          </p>
+          <div class="owner-block reveal reveal-4">
+            <div class="owner-name">Geschäftsführer, CG Transporte</div>
+            <div class="owner-role">Inhaber &amp; Gründer</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       STATS BAR
+  ══════════════════════════════════════════ -->
+  <div class="stats-bar">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-cell reveal">
+          <span class="stat-num">10+</span>
+          <div class="stat-lbl">Jahre Erfahrung</div>
+        </div>
+        <div class="stat-cell reveal reveal-2">
+          <span class="stat-num">15+</span>
+          <div class="stat-lbl">Fahrzeuge</div>
+        </div>
+        <div class="stat-cell reveal reveal-3">
+          <span class="stat-num">DE &amp; EU</span>
+          <div class="stat-lbl">Einsatzgebiet</div>
+        </div>
+        <div class="stat-cell reveal reveal-4">
+          <span class="stat-num">24/7</span>
+          <div class="stat-lbl">Erreichbarkeit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       LEISTUNGEN
+  ══════════════════════════════════════════ -->
+  <section class="leistungen" id="leistungen">
+    <div class="container">
+
+      <div class="leistungen-hdr">
+        <span class="eyebrow-tag reveal">Leistungen</span>
+        <h2 class="section-hl reveal reveal-2">Was wir <em>für Sie</em> tun</h2>
+      </div>
+
+      <div class="services-grid">
+
+        <div class="svc-card reveal">
+          <span class="svc-num">01</span>
+          <h3 class="svc-name">Fernverkehr</h3>
+          <p class="svc-desc">
+            Überregionale Transporte durch ganz Deutschland und Europa.
+            Termintreu, mit moderner Fahrzeugflotte und lückenloser
+            Sendungsverfolgung — für kleine und große Frachten.
+          </p>
+        </div>
+
+        <div class="svc-card reveal reveal-2">
+          <span class="svc-num">02</span>
+          <h3 class="svc-name">Nahverkehr</h3>
+          <p class="svc-desc">
+            Schnelle und flexible Lieferungen im regionalen Umkreis.
+            Kurze Reaktionszeiten, persönliche Betreuung vor Ort und
+            direkte Kommunikation mit dem Fahrer.
+          </p>
+        </div>
+
+        <div class="svc-card reveal reveal-3">
+          <span class="svc-num">03</span>
+          <h3 class="svc-name">Expresstransport</h3>
+          <p class="svc-desc">
+            Wenn es schnell gehen muss. Unsere Expresstouren garantieren
+            höchste Priorität und direkte Zustellung ohne Umwege —
+            rund um die Uhr, auch am Wochenende.
+          </p>
+        </div>
+
+        <div class="svc-card reveal reveal-4">
+          <span class="svc-num">04</span>
+          <h3 class="svc-name">Komplettladungen</h3>
+          <p class="svc-desc">
+            Effiziente Full-Truck-Load-Lösungen für große Frachten.
+            Optimale Auslastung, faire Preise und maximale Sicherheit
+            für Ihre Ware auf dem gesamten Transportweg.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       WARUM WIR
+  ══════════════════════════════════════════ -->
+  <section class="warum" id="warum">
+    <div class="container">
+
+      <div class="warum-hdr">
+        <span class="eyebrow-tag reveal">Warum CG Transporte</span>
+        <h2 class="section-hl reveal reveal-2">Ihr Vorteil durch <em>unsere Stärken</em></h2>
+      </div>
+
+      <div class="warum-grid">
+
+        <div class="warum-card reveal">
+          <span class="warum-icon">🤝</span>
+          <h3 class="warum-title">Persönlicher Kontakt</h3>
+          <p class="warum-body">
+            Kein Call-Center, kein Ticketsystem. Bei uns erreichen Sie immer direkt
+            die richtigen Ansprechpartner — schnell, unkompliziert und auf Augenhöhe.
+            Wir kennen unsere Kunden mit Namen.
+          </p>
+        </div>
+
+        <div class="warum-card reveal reveal-2">
+          <span class="warum-icon">⏱️</span>
+          <h3 class="warum-title">Pünktlichkeit</h3>
+          <p class="warum-body">
+            Termintreue ist für uns keine Option, sondern ein Versprechen.
+            Wir planen präzise und liefern, was wir zusagen — zu jeder Zeit,
+            auch unter schwierigen Bedingungen.
+          </p>
+        </div>
+
+        <div class="warum-card reveal reveal-3">
+          <span class="warum-icon">🛡️</span>
+          <h3 class="warum-title">Sicherheit &amp; Vertrauen</h3>
+          <p class="warum-body">
+            Ihr Gut ist in besten Händen. Vollständig versicherte Transporte,
+            erfahrene Fahrer und modernste Fahrzeugtechnik geben Ihnen
+            die Sicherheit, die Sie verdienen.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       KONTAKT
+  ══════════════════════════════════════════ -->
+  <section class="kontakt" id="kontakt">
+    <div class="container">
+      <div class="kontakt-grid">
+
+        <!-- Info column -->
+        <div>
+          <span class="eyebrow-tag reveal">Kontakt</span>
+          <h2 class="section-hl reveal reveal-2">
+            Nehmen Sie <em>Kontakt</em> auf
+          </h2>
+          <div class="k-divider reveal reveal-3"></div>
+
+          <div class="reveal reveal-3">
+            <div class="info-group">
+              <span class="info-lbl">Adresse</span>
+              <span class="info-val">Baumstr. 44a<br>27753 Delmenhorst</span>
+            </div>
+            <div class="info-group">
+              <span class="info-lbl">Telefon</span>
+              <span class="info-val">+49 (0) XXX XXX XXXX</span>
+            </div>
+            <div class="info-group">
+              <span class="info-lbl">E-Mail</span>
+              <span class="info-val">info@cg-transporte.de</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form column -->
+        <form class="k-form reveal reveal-2" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="f-group">
+              <label for="f-name">Name</label>
+              <input type="text" id="f-name" name="name" placeholder="Ihr vollständiger Name" required />
+            </div>
+            <div class="f-group">
+              <label for="f-email">E-Mail</label>
+              <input type="email" id="f-email" name="email" placeholder="ihre@email.de" required />
+            </div>
+          </div>
+          <div class="f-group">
+            <label for="f-tel">Telefon</label>
+            <input type="tel" id="f-tel" name="telefon" placeholder="+49 (0) ..." />
+          </div>
+          <div class="f-group">
+            <label for="f-msg">Nachricht</label>
+            <textarea id="f-msg" name="nachricht" placeholder="Beschreiben Sie Ihr Transportvorhaben …" required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Anfrage senden →</button>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">CG <em>Transporte</em></div>
+      <div class="footer-copy">© 2024 CG Transporte · Delmenhorst · Alle Rechte vorbehalten</div>
+    </div>
+  </footer>
+
+
+  <!-- ══════════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════════ -->
+  <script>
+    /* ── Sticky nav scroll effect ── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 55);
+    }, { passive: true });
+
+    /* ── IntersectionObserver scroll reveal ── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.10, rootMargin: '0px 0px -45px 0px' });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ── Form handler (placeholder) ── */
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.btn-submit');
+      btn.textContent = 'Vielen Dank! ✓';
+      btn.style.opacity = '.7';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Anfrage senden →';
+        btn.style.opacity = '';
+        btn.disabled = false;
+        e.target.reset();
+      }, 3500);
+    }
+  </script>
+
+</body>
+</html>
